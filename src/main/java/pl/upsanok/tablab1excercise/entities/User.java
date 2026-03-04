@@ -1,0 +1,24 @@
+package pl.upsanok.tablab1excercise.entities;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Table(name = "users")
+@NoArgsConstructor
+@Getter
+@Setter
+@AllArgsConstructor
+@Builder
+public class User {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "user_id")
+    private Integer id;
+
+    @Column(name = "user_name")
+    private String name;
+
+    @Column(name = "flower_id")
+    private Integer flowerId;
+}

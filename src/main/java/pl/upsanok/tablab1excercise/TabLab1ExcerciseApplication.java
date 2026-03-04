@@ -6,8 +6,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class TabLab1ExcerciseApplication {
 
-  public static void main(String[] args) {
-    SpringApplication.run(TabLab1ExcerciseApplication.class, args);
-  }
+    public static void main(String[] args) {
+        SpringApplication.run(TabLab1ExcerciseApplication.class, args);
+    }
 
 }
