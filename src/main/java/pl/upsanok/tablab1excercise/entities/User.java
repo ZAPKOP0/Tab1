@@ -19,6 +19,7 @@ public class User {
     @Column(name = "user_name")
     private String name;
 
-    @Column(name = "flower_id")
-    private Integer flowerId;
+    @ManyToOne(fetch = jakarta.persistence.FetchType.LAZY)
+    @JoinColumn(name = "flower_id")
+    private FlowerEntity flower;
 }

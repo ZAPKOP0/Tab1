@@ -44,5 +44,7 @@ public class FlowersImprovedController {
         boolean result = flowersService.saveFavouriteFlowerFor(userName, flower.name());
         return ResponseEntity.ok(Flower.builder().name("testowa").build());
     }
+
+
 }
 
