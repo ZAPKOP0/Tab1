@@ -1,6 +1,5 @@
 package pl.upsanok.tablab1excercise.controllers;
 
-
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

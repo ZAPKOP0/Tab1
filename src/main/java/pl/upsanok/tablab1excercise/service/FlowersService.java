@@ -22,6 +22,7 @@ public class FlowersService {
     public List<Flower> getAllFlowers() {
         return flowerRepository.findAll().stream()
                 .map(entity -> Flower.builder()
+                        .id(entity.getId())
                         .name(entity.getFlowerName())
                         .build())
                 .toList();
@@ -31,7 +32,10 @@ public class FlowersService {
         return userRepository.findByName(userName)
                 .map(User::getFlowerId)
                 .flatMap(flowerRepository::findById)
-                .map(entity -> Flower.builder().name(entity.getFlowerName()).build())
+                .map(entity -> Flower.builder()
+                        .id(entity.getId())
+                        .name(entity.getFlowerName())
+                        .build())
                 .orElse(Flower.builder().name("").build());
     }
 
