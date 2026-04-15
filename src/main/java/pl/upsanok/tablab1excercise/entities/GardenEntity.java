@@ -10,14 +10,20 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@IdClass(GardenId.class)
+//@IdClass(GardenId.class)
 public class GardenEntity {
-    @Id
+    @EmbeddedId
+    private GardenId gardenId;
+
+ //   @Id
     @ManyToOne
+    @MapsId("flowerId")
     @JoinColumn(name = "flower_id")
     private FlowerEntity flowerEntity;
-    @Id
+
+//    @Id
     @ManyToOne
+    @MapsId("userId")
     @JoinColumn(name = "user_id")
     private User userEntity;
 

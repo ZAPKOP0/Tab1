@@ -26,7 +26,7 @@ public class GardenController {
     public ResponseEntity<List<Flower>> getGardenFlowersForUser(
             @PathVariable String userName
     ) {
-        List<Flower> result = flowersService.getFlowersInGardenFor(userName);
+        List<Flower> result = List.of(flowersService.getFavouriteFlowerForUser(userName));
         return ResponseEntity.ok(result);
     }
 

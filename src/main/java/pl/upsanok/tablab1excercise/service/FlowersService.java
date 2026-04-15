@@ -1,20 +1,23 @@
 package pl.upsanok.tablab1excercise.service;
 
-
+import lombok.extern.slf4j.Slf4j;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import pl.upsanok.tablab1excercise.entities.FlowerEntity;
 import pl.upsanok.tablab1excercise.entities.GardenEntity;
+import pl.upsanok.tablab1excercise.entities.GardenId;
 import pl.upsanok.tablab1excercise.entities.User;
 import pl.upsanok.tablab1excercise.entities.dto.Flower;
 import pl.upsanok.tablab1excercise.repositories.FlowerRepository;
 import pl.upsanok.tablab1excercise.repositories.GardenRepository;
 import pl.upsanok.tablab1excercise.repositories.UserRepository;
+
+import java.util.ArrayList;
 import java.util.Optional;
 
 import java.util.List;
-
+@Slf4j
 @Service
 @AllArgsConstructor
 public class FlowersService {
@@ -23,15 +26,29 @@ public class FlowersService {
     private final UserRepository userRepository;
     private final GardenRepository gardenRepository;
 
-
+    @Transactional
     public List<Flower> getAllFlowers() {
-        return flowerRepository.findAll().stream()
-                .map(entity -> Flower.builder()
-                        .id(entity.getId())
-                        .name(entity.getFlowerName())
-                        .build())
+        var allFlowers = flowerRepository.findAll().stream()
+                .map(flowerEntity ->
+                        Flower.builder().id(flowerEntity.getId()).name(flowerEntity.getFlowerName())
+                                .build())
                 .toList();
+        log.info("All flowers size before: {}", allFlowers.size());
+        try {
+            Thread.sleep(3_000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+        allFlowers = flowerRepository.findAll().stream()
+                .map(flowerEntity ->
+                        Flower.builder().id(flowerEntity.getId()).name(flowerEntity.getFlowerName())
+                                .build())
+                .toList();
+        log.info("All flowers size after: {}", allFlowers.size());
+        return allFlowers;
     }
+
+
 
     public Flower getFavouriteFlowerForUser(String userName) {
         return userRepository.findByName(userName)
@@ -56,42 +73,52 @@ public class FlowersService {
         return true;
     }
 
-    public List<Flower> getFlowersInGardenFor(String userName) {
-        List<GardenEntity> allGardensAllUsers = gardenRepository.findAll();
-        return allGardensAllUsers.stream()
-                .filter(gardenEntity -> gardenEntity.getUserEntity().getName().equals(userName))
-                .map(garden -> garden.getFlowerEntity())
-                .map((FlowerEntity flowerEntity) -> Flower.builder()
-                        .name(flowerEntity.getFlowerName())
-                        .build())
-                .toList();
-    }
-
     @Transactional
-    public boolean saveFlowerInGardenForUser(String userName, String flowerName) {
-        Optional<User> userOptional = userRepository.findAll().stream()
-                .filter(userEntity -> userEntity.getName().equals(userName))
-                .findFirst();
-        if (userOptional.isEmpty()) {
-            User userEntity = User.builder().name(userName).build();
-            User user = userRepository.save(userEntity);
-            userOptional = Optional.of(user);
+    public int saveNewFlower(String flowerName) {
+        var result = flowerRepository.save(
+                FlowerEntity.builder()
+                        .flowerName(flowerName)
+                        .build()
+        ).getId();
+
+        try {
+            Thread.sleep(1_000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
         }
-        Optional<FlowerEntity> flowerOptional = flowerRepository.findAll().stream()
-                .filter(flowerEntity -> flowerEntity.getFlowerName().equals(flowerName))
-                .findFirst();
-        if (flowerOptional.isPresent() && userOptional.isPresent()) {
-            gardenRepository.save(
-                    GardenEntity.builder()
-                            //.gardenId(GardenIdEmbedded.builder().userId(userOptional.get().getId()).flowerId(flowerOptional.get().getId()).build())
-                            .flowerEntity(flowerOptional.get())
-                            .userEntity(userOptional.get())
-                            .build()
-            );
-            return true;
-        }
-        throw new IllegalArgumentException("Flower or user not found");
+
+        log.info("Flower saved with id: {}", result);
+        return result;
     }
 
+    public boolean saveFlowerInGardenForUser(String userName, String
+            flowerName) {
+        Optional<User> userOptional =
+                userRepository.findAll().stream()
+                        .filter(userEntity -> userEntity.getName().equals(userName))
+                        .findFirst();
+        Optional<FlowerEntity> flowerOptional =
+                flowerRepository.findAll().stream()
+                        .filter(flowerEntity ->
+                                flowerEntity.getFlowerName().equals(flowerName)).findFirst();
+        if (userOptional.isEmpty()) {
+            List<FlowerEntity> flowersInGarden = new ArrayList<>();
+            flowersInGarden.add(flowerOptional.get());
+            User userEntity = User.builder()
+                    .name(userName)
+                    .build();
+            userRepository.save(userEntity);
+        }
+        gardenRepository.save(
+                GardenEntity.builder()
+                        .gardenId(GardenId.builder()
+                                .userId(userOptional.get().getId())
+                                .flowerId(flowerOptional.get().getId())
+                                .build())
+                        .flowerEntity(flowerOptional.get())
+                        .userEntity(userOptional.get())
+                        .build());
+        return true;
+    }
 
 }

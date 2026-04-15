@@ -11,8 +11,8 @@ import java.io.Serializable;
 @Builder
 @EqualsAndHashCode
 @NoArgsConstructor
-
+@Embeddable
 public class GardenId implements Serializable {
-    private int flowerEntity;
-    private int userEntity;
+    private int flowerId;
+    private int userId;
 }

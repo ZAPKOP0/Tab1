@@ -16,7 +16,7 @@ public class User {
     @Column(name = "user_id")
     private Integer id;
 
-    @Column(name = "user_name")
+    @Column(name = "user_name", unique = true)
     private String name;
 
     @ManyToOne(fetch = jakarta.persistence.FetchType.LAZY)

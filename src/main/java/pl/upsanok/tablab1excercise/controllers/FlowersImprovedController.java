@@ -45,6 +45,9 @@ public class FlowersImprovedController {
         return ResponseEntity.ok(Flower.builder().name("testowa").build());
     }
 
-
+    @PostMapping("flowers/{newFlower}")
+    public ResponseEntity<Integer> addFlower(@PathVariable String newFlower) {
+        return ResponseEntity.ok(flowersService.saveNewFlower(newFlower));
+    }
 }
 
